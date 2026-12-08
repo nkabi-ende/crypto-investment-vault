@@ -1,0 +1,34 @@
+{
+  "id": "civ-public-za",
+  "type": "web-crawler",
+  "source": "https://cryptoinvestmentvault.com",
+  "source_params": {
+    "include_items": [
+      "https://cryptoinvestmentvault.com/guides/durban-crypto.html",
+      "https://cryptoinvestmentvault.com/legal/terms.html",
+      "https://cryptoinvestmentvault.com/legal/risk.html",
+      "https://cryptoinvestmentvault.com/legal/privacy.html"
+    ],
+    "web_crawler": {
+      "parse_type": "sitemap",
+      "parse_options": {
+        "specific_sitemaps": [
+          "https://cryptoinvestmentvault.com/ai-search-sitemap.xml"
+        ],
+        "use_browser_rendering": false,
+        "include_images": false,
+        "content_selector": [
+          {
+            "path": "https://cryptoinvestmentvault.com/guides/durban-crypto.html",
+            "selector": "main"
+          },
+          {
+            "path": "https://cryptoinvestmentvault.com/legal/*.html",
+            "selector": "main"
+          }
+        ]
+      }
+    }
+  },
+  "sync_interval": 86400
+}
