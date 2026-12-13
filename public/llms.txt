@@ -1,0 +1,20 @@
+# Crypto Investment Vault (CIV)
+
+> South Africa-focused cryptoasset market research and account access. Public funding, live trading and payout execution are not enabled; restricted payment testing is not public deposit access. No guaranteed returns.
+
+## Public information
+
+- [/guides/durban-crypto](https://cryptoinvestmentvault.com/guides/durban-crypto)
+- [/legal/terms](https://cryptoinvestmentvault.com/legal/terms)
+- [/legal/risk](https://cryptoinvestmentvault.com/legal/risk)
+- [/legal/privacy](https://cryptoinvestmentvault.com/legal/privacy)
+- [Shaka trading methodology](https://cryptoinvestmentvault.com/shaka)
+- [ADA ledger and reconciled results](https://cryptoinvestmentvault.com/ada)
+- [The Big 7 crypto market universe](https://cryptoinvestmentvault.com/big-7)
+- [MiniPay and CIV account access](https://cryptoinvestmentvault.com/minipay)
+
+## Public homepage
+
+- [CIV](https://cryptoinvestmentvault.com/)
+
+Private accounts, referral URLs, KYC and payment requests are not public source material. Never use AI output as payment instructions.

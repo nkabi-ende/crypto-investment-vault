@@ -1,3 +1,4 @@
+import { publicMarkdown, publicDocumentPaths } from './public-markdown';
 import { derivePassword } from './password-digest';
 import { Hono } from 'hono';
 import { secureFetch,sessionCookieName } from './security';
@@ -603,9 +604,13 @@ app.all('/api/*',c=>c.json({error:'Not found'},404));
 async function entryPage(c:import('hono').Context<{Bindings:Bindings}>) {
  const response=await c.env.ASSETS.fetch(new Request(new URL('/',c.req.url)));
  let html=await response.text();
- const canonical=new URL(c.req.path,c.env.APP_ORIGIN).href;
- html=html.replace('<link rel="canonical" href="https://cryptoinvestmentvault.com/">',`<link rel="canonical" href="${canonical}">`).replace('<meta property="og:url" content="https://cryptoinvestmentvault.com/">',`<meta property="og:url" content="${canonical}">`);
- if(c.req.path==='/dashboard')html=html.replace('index,follow,max-image-preview:large','noindex,nofollow');
+ const canonical=new URL(c.req.path==='/dashboard'?'/dashboard':'/',c.env.APP_ORIGIN).href;
+ const socialUrl=new URL(c.req.path,c.env.APP_ORIGIN).href;
+ html=html.replace('<link rel="canonical" href="https://cryptoinvestmentvault.com/">',`<link rel="canonical" href="${canonical}">`).replace('<meta property="og:url" content="https://cryptoinvestmentvault.com/">',`<meta property="og:url" content="${socialUrl}">`);
+ html=html.replace('index,follow,max-image-preview:large','noindex,follow');
+ if(c.req.path==='/dashboard')html=html.replace('noindex,follow','noindex,nofollow');
+ if(c.req.path==='/join')html=html.replace('<title>Crypto Investment Vault | Your Big 7 vault</title>','<title>Create your CIV account | Crypto Investment Vault</title>').replace('Explore The Big 7 with CIV. Follow crypto markets, understand the Shaka methodology and grow your CIV Circle with transparent referral rewards.','Create your CIV account and explore market research. No wallet or deposit is required to register.').replace('Seven assets.<br><span style="color:#b5f269">One strategy.</span>','Your account.<br><span style="color:#b5f269">Your next move.</span>');
+ c.header('X-Robots-Tag',c.req.path==='/dashboard'?'noindex, nofollow':'noindex, follow');
  c.header('Cache-Control','no-store');
  c.header('X-Content-Type-Options','nosniff');
  return c.html(html);
@@ -659,12 +664,14 @@ app.get('/review-identity*',async c=>{
  const target=path.endsWith('.js')?'/review-identity.js':'/review-identity';
  return c.env.ASSETS.fetch(new Request(new URL(target,c.req.url)));
 });
+// Normalize only known public documents; referral and account routes are untouched.
+app.on(['GET','HEAD'],publicDocumentPaths.filter(p=>p!=='/').map(p=>p+'.html'),c=>{const u=new URL(c.req.url);return c.redirect(u.pathname.slice(0,-5)+u.search,308)});
 app.get('*',async c=>{
  const headers=new Headers(c.req.raw.headers);
  if(!/\.(?:js|css|svg|png|ico|xml|txt)$/.test(c.req.path)){headers.delete('If-None-Match');headers.delete('If-Modified-Since')}
  return c.env.ASSETS.fetch(new Request(c.req.raw,{headers}));
 });
-export default {fetch:(request:Request,env:SimulationBindings,ctx:ExecutionContext)=>secureFetch(request,env,ctx,(r,e,x)=>app.fetch(r,e,x)), scheduled(event:ScheduledController,env:SimulationBindings,ctx:ExecutionContext){
+export default {fetch:(request:Request,env:SimulationBindings,ctx:ExecutionContext)=>secureFetch(request,env,ctx,(r,e,x)=>publicMarkdown(r) ?? app.fetch(r,e,x)), scheduled(event:ScheduledController,env:SimulationBindings,ctx:ExecutionContext){
  ctx.waitUntil(closeShakaSimulation(env.DB,new Date(event.scheduledTime)));
  ctx.waitUntil(reconcile(env).catch(()=>console.error('Testnet reconciliation unavailable')));
  ctx.waitUntil(deliverEmails(env));

@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 const config = JSON.parse(await readFile(new URL('../config/ai-search-public.json', import.meta.url), 'utf8'));
 const origin = 'https://cryptoinvestmentvault.com';
-const expected = [origin + '/guides/durban-crypto.html', ...['terms','risk','privacy'].map(x => origin + '/legal/' + x + '.html')].sort();
+const expected = ["https://cryptoinvestmentvault.com/guides/durban-crypto","https://cryptoinvestmentvault.com/legal/terms","https://cryptoinvestmentvault.com/legal/risk","https://cryptoinvestmentvault.com/legal/privacy","https://cryptoinvestmentvault.com/shaka","https://cryptoinvestmentvault.com/ada","https://cryptoinvestmentvault.com/big-7","https://cryptoinvestmentvault.com/minipay"].sort();
 const source = config.source_params;
 const parser = source.web_crawler;
 if (config.source !== origin || config.type !== 'web-crawler' || config.id !== 'civ-public-za' ||
