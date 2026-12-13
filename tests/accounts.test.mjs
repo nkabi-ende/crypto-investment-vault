@@ -384,3 +384,16 @@ test('active session count is bounded and older tokens stop authenticating',asyn
  assert.equal((await call('/api/me',{cookie:cookies[0]})).r.status,401);assert.equal((await call('/api/me',{cookie:cookies[1]})).r.status,401);
  assert.equal((await call('/api/me',{cookie:cookies.at(-1)})).r.status,200);
 });
+
+
+test('public SEO and Markdown representations preserve security and referral boundaries',async()=>{
+ for(const path of ["/","/guides/durban-crypto","/legal/terms","/legal/risk","/legal/privacy","/shaka","/ada","/big-7","/minipay"]){
+  const html=await mf.dispatchFetch(origin+path);assert.equal(html.status,200,path);assert.match(html.headers.get('content-type'),/text\/html/);assert.match(html.headers.get('vary'),/Accept/i);const markup=await html.text();assert.equal((markup.match(/<h1\b/gi)||[]).length,1,path);assert.ok(markup.includes('href="'+origin+path+'"'));
+  const md=await mf.dispatchFetch(origin+path,{headers:{Accept:'text/markdown'}});assert.equal(md.status,200,path);assert.match(md.headers.get('content-type'),/text\/markdown/);assert.match(md.headers.get('vary'),/Accept/i);assert.match(md.headers.get('cache-control'),/no-store/);assert.match(await md.text(),/^#/);
+  if(path!=='/'){const redirect=await mf.dispatchFetch(origin+path+'.html?source=old',{redirect:'manual'});assert.equal(redirect.status,308);assert.equal(redirect.headers.get('location'),path+'?source=old');await redirect.text();}
+ }
+ const join=await mf.dispatchFetch(origin+'/join?ref=abcdef0123',{headers:{Accept:'text/markdown'}});assert.match(join.headers.get('content-type'),/text\/html/);assert.match(join.headers.get('x-robots-tag'),/noindex/);assert.match(await join.text(),/id="authForm"/);
+ const privatePage=await mf.dispatchFetch(origin+'/dashboard',{headers:{Accept:'text/markdown'}});assert.match(privatePage.headers.get('content-type'),/text\/html/);await privatePage.text();
+ const preferred=await mf.dispatchFetch(origin+'/',{headers:{Accept:'text/html, text/markdown;q=0'}});assert.match(preferred.headers.get('content-type'),/text\/html/);await preferred.text();
+ const llms=await mf.dispatchFetch(origin+'/llms.txt');assert.equal(llms.status,200);assert.match(await llms.text(),/Public funding/);
+});

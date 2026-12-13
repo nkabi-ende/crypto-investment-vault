@@ -96,3 +96,5 @@ const recoveryRequest=await fetch(new URL('/api/auth/password-reset/request',ori
 });
 assert.equal(recoveryRequest.status,ready.passwordResetEnabled?202:503);
 console.log('Password reset page and request verified. Mail provider configured: '+ready.passwordResetEnabled);
+
+for(const path of ["/","/guides/durban-crypto","/legal/terms","/legal/risk","/legal/privacy","/shaka","/ada","/big-7","/minipay"]){const html=await fetch(new URL(path,origin),{redirect:'error'});assert.equal(html.status,200,path);assert.match(html.headers.get('content-type'),/text\/html/);assert.match(html.headers.get('vary'),/Accept/i);await html.text();const md=await fetch(new URL(path,origin),{headers:{Accept:'text/markdown'},redirect:'error'});assert.equal(md.status,200,path);assert.match(md.headers.get('content-type'),/text\/markdown/);assert.match(await md.text(),/^#/);}

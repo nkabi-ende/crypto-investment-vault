@@ -1,3 +1,4 @@
+import { publicDocumentPaths } from './public-markdown';
 /** Request boundaries apply to Worker routes and static assets alike. */
 type SecurityEnv = {APP_ORIGIN?: string; API_LIMITER: RateLimit};
 const localHost = (host: string) => ['localhost', '127.0.0.1', '[::1]'].includes(host);
@@ -64,6 +65,11 @@ export async function secureFetch<E extends SecurityEnv>(request: Request, env: 
     headers.set('Pragma', 'no-cache'); headers.set('Expires', '0');
     headers.set('Vary', 'Cookie, Origin, Sec-Fetch-Site');
     headers.delete('ETag'); headers.delete('Last-Modified');
+  }
+  if (publicDocumentPaths.includes(url.pathname)) {
+    const vary = new Set((headers.get('Vary') || '').split(',').map(x=>x.trim()).filter(Boolean));
+    if(![...vary].some(x=>x.toLowerCase()==='accept'))vary.add('Accept');
+    headers.set('Vary',[...vary].join(', '));
   }
   if (url.pathname === '/admin' || url.pathname === '/admin/' || url.pathname.startsWith('/api/admin/') || url.pathname.startsWith('/review-identity') || url.pathname.startsWith('/dashboard')) headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   if (html) {

@@ -1,0 +1,24 @@
+name: Generate patched CIV lockfile
+on:
+  push:
+    branches: [fix/civ-production-seo-agents]
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve patched dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Output reproducible lockfile
+        run: |
+          echo CIV_LOCK_BEGIN
+          base64 -w 120 package-lock.json
+          echo CIV_LOCK_END
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --audit-level=high
+      - run: npm run check

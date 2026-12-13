@@ -4,10 +4,14 @@
   "source": "https://cryptoinvestmentvault.com",
   "source_params": {
     "include_items": [
-      "https://cryptoinvestmentvault.com/guides/durban-crypto.html",
-      "https://cryptoinvestmentvault.com/legal/terms.html",
-      "https://cryptoinvestmentvault.com/legal/risk.html",
-      "https://cryptoinvestmentvault.com/legal/privacy.html"
+      "https://cryptoinvestmentvault.com/guides/durban-crypto",
+      "https://cryptoinvestmentvault.com/legal/terms",
+      "https://cryptoinvestmentvault.com/legal/risk",
+      "https://cryptoinvestmentvault.com/legal/privacy",
+      "https://cryptoinvestmentvault.com/shaka",
+      "https://cryptoinvestmentvault.com/ada",
+      "https://cryptoinvestmentvault.com/big-7",
+      "https://cryptoinvestmentvault.com/minipay"
     ],
     "web_crawler": {
       "parse_type": "sitemap",
@@ -19,11 +23,35 @@
         "include_images": false,
         "content_selector": [
           {
-            "path": "https://cryptoinvestmentvault.com/guides/durban-crypto.html",
+            "path": "https://cryptoinvestmentvault.com/guides/durban-crypto",
             "selector": "main"
           },
           {
-            "path": "https://cryptoinvestmentvault.com/legal/*.html",
+            "path": "https://cryptoinvestmentvault.com/legal/terms",
+            "selector": "main"
+          },
+          {
+            "path": "https://cryptoinvestmentvault.com/legal/risk",
+            "selector": "main"
+          },
+          {
+            "path": "https://cryptoinvestmentvault.com/legal/privacy",
+            "selector": "main"
+          },
+          {
+            "path": "https://cryptoinvestmentvault.com/shaka",
+            "selector": "main"
+          },
+          {
+            "path": "https://cryptoinvestmentvault.com/ada",
+            "selector": "main"
+          },
+          {
+            "path": "https://cryptoinvestmentvault.com/big-7",
+            "selector": "main"
+          },
+          {
+            "path": "https://cryptoinvestmentvault.com/minipay",
             "selector": "main"
           }
         ]
