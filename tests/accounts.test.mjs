@@ -392,6 +392,7 @@ test('public SEO and Markdown representations preserve security and referral bou
   const md=await mf.dispatchFetch(origin+path,{headers:{Accept:'text/markdown'}});assert.equal(md.status,200,path);assert.match(md.headers.get('content-type'),/text\/markdown/);assert.match(md.headers.get('vary'),/Accept/i);assert.match(md.headers.get('cache-control'),/no-store/);assert.match(await md.text(),/^#/);
   if(path!=='/'){const redirect=await mf.dispatchFetch(origin+path+'.html?source=old',{redirect:'manual'});assert.equal(redirect.status,308);assert.equal(redirect.headers.get('location'),path+'?source=old');await redirect.text();}
  }
+ const head=await mf.dispatchFetch(origin+'/shaka',{method:'HEAD',headers:{Accept:'text/markdown'}});assert.equal(head.status,200);assert.match(head.headers.get('content-type'),/text\/markdown/);assert.equal(await head.text(),'');
  const join=await mf.dispatchFetch(origin+'/join?ref=abcdef0123',{headers:{Accept:'text/markdown'}});assert.match(join.headers.get('content-type'),/text\/html/);assert.match(join.headers.get('x-robots-tag'),/noindex/);assert.match(await join.text(),/id="authForm"/);
  const privatePage=await mf.dispatchFetch(origin+'/dashboard',{headers:{Accept:'text/markdown'}});assert.match(privatePage.headers.get('content-type'),/text\/html/);await privatePage.text();
  const preferred=await mf.dispatchFetch(origin+'/',{headers:{Accept:'text/html, text/markdown;q=0'}});assert.match(preferred.headers.get('content-type'),/text\/html/);await preferred.text();
