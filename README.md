@@ -52,7 +52,7 @@ Run `npm run db:migrate:local` or `npm run db:migrate:remote` to apply all migra
 
 ## Zoho registration alerts
 
-All successful new CIV account inserts now create a durable internal alert for `info@cryptoinvestmentvault.com`, independent from customer welcome emails. The Zoho Mail provider needs production OAuth secrets before delivery can start; see [Zoho signup alerts](docs/zoho-signup-alerts.md) for exact setup, verification and failure handling. Alerts are retried by the existing five-minute cron and never contain passwords or wallet/KYC data.
+All successful new CIV account inserts now create a durable internal alert for `accounts@cryptoinvestmentvault.com`, independent from customer welcome emails. The Zoho Mail provider needs production OAuth secrets before delivery can start; see [Zoho signup alerts](docs/zoho-signup-alerts.md) for exact setup, verification and failure handling. Verify the recipient alias before deployment. The owner-only `/admin?view=registrations` report shows account creation and delivery status. Alerts are retried by the existing five-minute cron and never contain passwords or wallet/KYC data.
 
 ## Signup and referral release
 
