@@ -29,7 +29,8 @@ EMAIL_DELIVERY_ENABLED = "false"
 # New-account operations notifications; no outbound attempts until Zoho secrets exist.
 EMAIL_PROVIDER = "zoho"
 SIGNUP_ALERTS_ENABLED = "true"
-SIGNUP_ALERT_TO = "info@cryptoinvestmentvault.com"
+# Verify the accounts@ alias delivers before merging/deploying this change.
+SIGNUP_ALERT_TO = "accounts@cryptoinvestmentvault.com"
 ZOHO_FROM_ADDRESS = "info@cryptoinvestmentvault.com"
 # Match this to the Zoho Mail URL; us maps to mail.zoho.com.
 ZOHO_REGION = "us"

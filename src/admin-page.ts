@@ -6,6 +6,11 @@ export function adminPage(reviewer:boolean,operator:boolean,report=''){
 }
 
 const reports = {
+ registrations:{title:'Registrations',columns:['Created (UTC)','Email','Name','Account ID','Signup alert','Attempts','Sent (UTC)','Last error','Latest retained session (UTC)'],sql:`SELECT u.created_at,u.email,p.display_name,u.id,COALESCE(o.status,'not queued'),COALESCE(o.attempts,0),o.sent_at,o.last_error,
+ (SELECT datetime(MAX(s.authenticated_at)/1000,'unixepoch') FROM sessions s WHERE s.user_id=u.id AND s.authenticated_at>0)
+ FROM users u LEFT JOIN account_profiles p ON p.user_id=u.id
+ LEFT JOIN email_outbox o ON o.user_id=u.id AND o.event_type='account.signup.alert.v1'
+ ORDER BY u.created_at DESC,u.id`},
  history:{title:'Change history',columns:['Recorded (UTC)','Action','Record ID','Previous input','New value','Asset','Reason','Owner ID'],sql:'SELECT created_at,action,target,expected,value,asset,reason,actor FROM owner_operations ORDER BY rowid DESC'},
  commissions:{title:'Circle commissions',columns:['Referrer','Referred account','ZAR cents','Payment status','Review status','Member ID'],sql:`SELECT sponsor.email,member.email,w.amount_minor,w.status,w.review_state,member.id FROM circle_wallet w JOIN users sponsor ON sponsor.id=w.user_id JOIN users member ON member.id=w.referred_user_id ORDER BY w.created_at DESC,w.receipt_id`},
  claims:{title:'Deposit claims',columns:['Account','Asset','Transaction','Status','Claim ID'],sql:'SELECT u.email,c.asset,c.tx_hash,c.status,c.id FROM manual_deposit_claims c JOIN users u ON u.id=c.user_id ORDER BY c.created_at DESC,c.id'},
@@ -44,12 +49,12 @@ function menu(section:string,row:unknown[]){
 }
 
 export async function platformReport(db:D1Database, view:string, page:number){
- const section=view==='history'||view==='commissions'||view==='claims'||view==='deposits'||view==='referrals'?view:'accounts';
+ const section=view==='registrations'||view==='history'||view==='commissions'||view==='claims'||view==='deposits'||view==='referrals'?view:'accounts';
  const report=reports[section];
  const results=await db.prepare(report.sql+' LIMIT 26 OFFSET ?').bind((page-1)*25).raw<unknown[]>();
  const nav=Object.entries(reports).map(([key,item])=>`<a href="?view=${key}"${section===key?' aria-current="page"':''}>${item.title}</a>`).join(' · ');
  const rows=results.slice(0,25).map(row=>'<tr>'+row.map((value,i)=>'<td>'+cell(section==='accounts'&&i>=4?(Number(value)/1e6).toFixed(6):value)+'</td>').join('')+'<td>'+menu(section,row)+'</td></tr>').join('');
  const prev=page>1?`<a href="?view=${section}&amp;page=${page-1}">Previous</a>`:'';
  const next=results.length>25?`<a href="?view=${section}&amp;page=${page+1}">Next</a>`:'';
- return `<section class="platform-report"><nav aria-label="Platform reports">${nav}</nav><h2>${report.title}</h2>${rows?`<div class="report-scroll"><table><thead><tr>${report.columns.map(name=>'<th scope="col">'+name+'</th>').join('')}<th scope="col">Actions</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p>No records on this page.</p>'}<nav aria-label="Report pages">${prev} Page ${page} ${next}</nav></section>`;
+ return `<section class="platform-report"><nav aria-label="Platform reports">${nav}</nav><h2>${report.title}</h2>${section==='registrations'?'<p>Newest accounts first. Sent means accepted by the mail provider, not confirmed inbox receipt. Not queued includes accounts created before alerts were introduced. Latest retained session includes registration sessions and is not permanent login history.</p>':''}${rows?`<div class="report-scroll"><table><thead><tr>${report.columns.map(name=>'<th scope="col">'+name+'</th>').join('')}<th scope="col">Actions</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p>No records on this page.</p>'}<nav aria-label="Report pages">${prev} Page ${page} ${next}</nav></section>`;
 }
