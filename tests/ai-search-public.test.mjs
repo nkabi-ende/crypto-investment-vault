@@ -32,3 +32,16 @@ test('Provision script defaults to dry run without credentials',()=>{
  assert.equal(result.status,0,result.stderr);
  assert.match(result.stdout,/Dry run only/);
 });
+
+test('CIV makes the Rolling Vault launch status explicit in public HTML and Markdown',()=>{ 
+ const home=read('public/index.html'), guide=read('public/guides/durban-crypto.html'), markdown=read('src/public-markdown.ts');
+ assert.match(home, /Rolling Vault crypto stokvel concept is a preview only and is not open for contributions/);
+ assert.match(home, /"@type":"WebSite","name":"Crypto Investment Vault","alternateName":"CIV"/);
+ assert.doesNotMatch(home.split('</head>')[0], /referral commissions|Choose a \$100 or \$200 account/);
+ assert.match(guide, /CIV's Rolling Vault is a proposed member journey, not an approved investment product/);
+ assert.match(guide, /https:\/\/www\.fsca\.co\.za\/FSB-Search\//);
+ assert.match(markdown, /CIV's Rolling Vault is a proposed member journey, not an approved investment product/);
+ assert.match(read('public/rolling-vault-preview.html'), /content="noindex,nofollow"/);
+ assert.doesNotMatch(read('public/sitemap.xml'), /rolling-vault-preview/);
+ assert.doesNotMatch(read('public/ai-search-sitemap.xml'), /rolling-vault-preview/);
+});
